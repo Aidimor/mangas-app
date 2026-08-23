@@ -251,8 +251,32 @@ export default function MangaButon() {
     };
 
     return (
+
         <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "15px", alignItems: "center" }}>
             
+
+{/* 1. TÍTULO SUPERIOR */}
+<div className="mainInfo" style={{ 
+    display: "flex", 
+    flexDirection: "column", 
+    alignItems: "center", 
+    justifyContent: "center",
+    gap: "2px", 
+    width: "100%", 
+    maxWidth: "400px", /* Ajusta este ancho según lo que mida tu caja */
+    boxSizing: "border-box",
+    margin: "0 auto" /* Centra la caja principal en la pantalla */
+}}>
+    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+        Total Series: {mangaList.length}
+    </h2>
+    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+        Total Mangas: {mangaList.reduce((acc, manga) => acc + (getBoughtCount(manga.prices, manga.tomos || 0)), 0)}
+    </h2>
+    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+        Total Gastos: <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
+    </h2>
+</div>
             {/* CONTENEDOR PRINCIPAL DEL CARRUSEL */}
             <div 
                 ref={carouselRef}
@@ -479,7 +503,7 @@ export default function MangaButon() {
 
             {/* BOTÓN DE AGREGAR SERIE FUERA DEL CARRUSEL (DEBAJO) */}
             {activeMode === null && viewingManga === null && (
-                <button 
+                <button className="addButton"
                     onClick={openCreateMode}
                     style={{
                         padding: "10px 20px",

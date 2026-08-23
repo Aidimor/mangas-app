@@ -7,10 +7,9 @@
   align-items: center;     
   /* Eliminamos el justify-content: center para que no empuje el inicio hacia el centro */
   position: absolute;
-  top: 50%;
+  top: 45%;
   left: 0;
   transform: translateY(-50%);
-  border: 2px solid red;
   box-sizing: border-box;
   /* Permitir el desplazamiento horizontal y ocultar la barra nativa */
   overflow-x: auto;
@@ -92,4 +91,45 @@
   pointer-events: auto;
   box-sizing: border-box;
   /* Quitamos el width: 100% y height: 100% forzados para que cada elemento mantenga su tamaño real */
+}
+
+.addButton {
+  position: absolute;
+  width: 300px;
+  height: 70px;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  
+  /* Usamos box-sizing para que el padding no rompa el ancho/alto ni oculte el borde */
+  box-sizing: border-box; 
+  
+  /* Incrementamos a 3px o 4px para que las rayas del dashed se alcancen a notar claramente */
+  border: 3px dashed white; 
+  
+  border-radius: 8px;
+  background-color: #111;
+  color: #fff;
+  
+  /* Flexbox para centrar perfectamente el texto dentro de esos 300x70px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 5;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s;
+}
+
+.addButton:hover {
+  background-color: #222;
+}
+
+.mainInfo{ 
+  height: 100px;  
+  border-radius: 20px;
+  width: 60%;
 }
