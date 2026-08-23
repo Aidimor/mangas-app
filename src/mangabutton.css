@@ -1,26 +1,34 @@
 .mainCarrusel { 
   width: 100%;
-  height: 500px;
+  height: 550px;
+  /* CAMBIO CLAVE: Debe ser row para que fluyan de izquierda a derecha */
   display: flex;
-  flex-direction: column;
-  align-items: center;    
-  justify-content: center; 
+  flex-direction: row; 
+  align-items: center;     
+  /* Eliminamos el justify-content: center para que no empuje el inicio hacia el centro */
   position: absolute;
   top: 50%;
   left: 0;
   transform: translateY(-50%);
   border: 2px solid red;
   box-sizing: border-box;
+  /* Permitir el desplazamiento horizontal y ocultar la barra nativa */
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 20px;
+  padding: 0 20px; /* Margen de aire a los lados */
+}
+
+.mainCarrusel::-webkit-scrollbar {
+  display: none; /* Oculta la barra de scroll en Chrome/Safari */
 }
 
 .mainButton {
   position: relative;
   border: 2px solid blue;
   width: 350px;
-  /* CAMBIO: Reemplazamos height: 100% por una altura fija, por ejemplo 450px o la que necesites */
-  height: 100%; 
-  /* CAMBIO: Añadimos flex-shrink: 0 para obligar a que el navegador NUNCA reduzca este botón */
-  flex-shrink: 0; 
+  height: 100%; /* Altura fija para la tarjeta */
+  flex-shrink: 0; /* Evita que el navegador la aplaste */
   border-radius: 25px;
   overflow: hidden; 
 }
@@ -28,9 +36,9 @@
 .inputs {
   display: flex;
   width: 100%;
-  height: 30px;
+  height: 35px;
   justify-content: center; 
-  align-items: center;    
+  align-items: center;     
   text-align: center;
   box-sizing: border-box;
 }
@@ -60,4 +68,28 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis; 
+}
+
+.centerCardWrapper {
+  border: 2px solid red;
+  display: flex;
+  flex-direction: column;            /* Para que los elementos fluyan en columna de arriba a abajo */
+  justify-content: space-between;    /* Distribuye el espacio de manera uniforme */
+  align-items: center;
+  position: absolute;
+  top: 50%;                          /* Igual que el carrusel */
+  left: 50%;                         /* Centrado horizontal */
+  width: 300px;                      /* El ancho de tu panel */
+  height: 500px;                     /* Mide exactamente los 500px del carrusel */
+  transform: translate(-50%, -50%);   /* Centra perfectamente en X y Y */
+  z-index: 10;
+  box-sizing: border-box;
+  padding: 10px;                     /* Añadimos padding aquí para que la caja contenga los espacios */
+  background: #222;                  /* Fondo por defecto de la tarjeta */
+}
+
+.centerCardWrapper > * {
+  pointer-events: auto;
+  box-sizing: border-box;
+  /* Quitamos el width: 100% y height: 100% forzados para que cada elemento mantenga su tamaño real */
 }

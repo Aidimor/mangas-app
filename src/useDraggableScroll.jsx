@@ -5,7 +5,7 @@ export function useDraggableScroll() {
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
-  const [hasMoved, setHasMoved] = useState(false); // Útil si quieres evitar clics accidentales al arrastrar
+  const [hasMoved, setHasMoved] = useState(false);
 
   const handleMouseDown = (e) => {
     setIsDragging(true);
@@ -21,13 +21,12 @@ export function useDraggableScroll() {
     setScrollLeft(scrollRef.current.scrollLeft);
   };
 
-  // Efecto global para que el arrastre no se rompa si sales del contenedor o cambias de tamaño
   useEffect(() => {
     const handleGlobalMove = (clientX) => {
       if (!isDragging || !scrollRef.current) return;
       
       const x = clientX;
-      const walk = (x - startX) * 1.5; // Ajusta la velocidad si lo sientes muy rápido/lento
+      const walk = (x - startX); // Movimiento exacto 1:1 sin desfases
       
       if (Math.abs(walk) > 5) {
         setHasMoved(true);
@@ -37,7 +36,7 @@ export function useDraggableScroll() {
       const newScrollLeft = scrollLeft - walk;
       const maxScrollLeft = container.scrollWidth - container.clientWidth;
 
-      // ¡Aquí está el truco! Math.max(0, ...) evita que se coma la izquierda forzándolo a 0
+      // Frena exactamente en el inicio izquierdo (0)
       container.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScrollLeft));
     };
 
@@ -63,18 +62,17 @@ export function useDraggableScroll() {
     };
   }, [isDragging, startX, scrollLeft]);
 
-  const dragHandlers = {
+  return {
     ref: scrollRef,
     onMouseDown: handleMouseDown,
     onTouchStart: handleTouchStart,
     style: {
       cursor: isDragging ? 'grabbing' : 'grab',
       overflowX: 'auto',
-      userSelect: 'none', // Evita selección de texto molesta al arrastrar
-      webkitUserSelect: 'none'
+      userSelect: 'none',
+      webkitUserSelect: 'none',
+      boxSizing: 'border-box'
     },
-    hasMoved // Lo puedes exportar por si necesitas validar si el usuario hizo drag antes de abrir una tarjeta
+    hasMoved
   };
-
-  return dragHandlers;
 }

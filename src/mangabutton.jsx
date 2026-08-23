@@ -313,11 +313,11 @@ export default function MangaButon() {
                     const total = viewingManga.tomos || 0;
 
                     return (
-                        <div className="mainButton" style={{ display: "flex", flexDirection: "column", height: "auto", justifyContent: "flex-start", gap: "10px", padding: "10px", background: "#1a1a1a", color: "#fff", flexShrink: 0 }}>
+                        <div className="centerCardWrapper" style={{ display: "flex", flexDirection: "column", height: "auto", justifyContent: "flex-start", gap: "10px", padding: "10px", background: "#1a1a1a", color: "#fff", flexShrink: 0 }}>
                             
                             <img 
                                 src={viewingManga.image || "https://via.placeholder.com/300"}            
-                                style={{ width: "100%", height: "90px", objectFit: "cover", flexShrink: 0, borderRadius: "4px" }} 
+                                style={{ width: "100%", height: "200px", objectFit: "cover", flexShrink: 0, borderRadius: "4px" }} 
                                 alt="Manga"
                                 draggable="false"
                             />
@@ -399,7 +399,7 @@ export default function MangaButon() {
                                         <button 
                                             className="inputs" 
                                             onClick={() => openEditMode(viewingManga)}
-                                            style={{ cursor: "pointer", background: "#333", color: "#fff", height: "24px", fontSize: "11px", margin: 0 }}
+                                            style={{ cursor: "pointer", background: "#333", color: "#fff", fontSize: "11px", margin: 0 }}
                                         >
                                             Modificar Serie
                                         </button>
@@ -407,7 +407,7 @@ export default function MangaButon() {
                                         <button 
                                             className="inputs" 
                                             onClick={CleanPanelFunction}
-                                            style={{ cursor: "pointer", background: "#222", color: "#fff", height: "24px", fontSize: "11px", margin: 0 }}
+                                            style={{ cursor: "pointer", background: "#222", color: "#fff",  fontSize: "11px", margin: 0 }}
                                         >
                                             Regresar
                                         </button>
@@ -420,7 +420,7 @@ export default function MangaButon() {
 
                 {/* CONDICIONAL 3: Panel de Creación / Modificación */}
                 {activeMode !== null && (
-                    <form onSubmit={handleSave} className="mainButton" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "10px", background: "#222", flexShrink: 0 }}>
+                    <form onSubmit={handleSave} className="centerCardWrapper" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "10px", background: "#222", flexShrink: 0 }}>
                         
                         {activeMode !== "CREATE" && (
                             <button 
@@ -435,7 +435,7 @@ export default function MangaButon() {
 
                         <img 
                             src={imgCurrentURL || "https://via.placeholder.com/300"}            
-                            style={{ width: "100%", height: "150px", objectFit: "cover" }} 
+                            style={{ width: "100%", height: "280px", objectFit: "cover" }} 
                             alt="Vista previa"
                             draggable="false"
                         />
