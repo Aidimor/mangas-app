@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabaseClient";
+import MangaAutoFetcher from "./mangaAutoFetcher";
 import "./mangabutton.css";
 
 export default function MangaButon() {
@@ -463,6 +464,29 @@ export default function MangaButon() {
                             alt="Vista previa"
                             draggable="false"
                         />
+
+{/* Input para el nombre de la serie */}
+<input 
+    className="inputs" 
+    placeholder="Nombre de la serie..."
+    type="text"    
+    value={currentName}
+    onChange={(e) => setName(e.target.value)} 
+    required
+/>
+
+{/* AQUÍ ESTÁ EL BOTÓN DE AUTO-FETCH QUE BUSCA AUTOMÁTICAMENTE LA PORTADA DEL TOMO 1 */}
+<MangaAutoFetcher 
+    mangaName={currentName} 
+    onCoverFetched={({ imageUrl, volumes }) => {
+        imgSetURL(imageUrl); // Pone la imagen del tomo 1 automáticamente
+        if (volumes && !currentTomos) {
+            setTomos(volumes); // Rellena los tomos totales si están vacíos
+        }
+    }}
+/>
+
+
                          
                         <input 
                             className="inputs" 
@@ -471,15 +495,7 @@ export default function MangaButon() {
                             value={imgCurrentURL}
                             onChange={(e) => imgSetURL(e.target.value)} 
                         />
-
-                        <input 
-                            className="inputs" 
-                            placeholder="Nombre de la serie..."
-                            type="text"    
-                            value={currentName}
-                            onChange={(e) => setName(e.target.value)} 
-                            required
-                        />
+                
 
                         <input 
                             className="inputs" 
