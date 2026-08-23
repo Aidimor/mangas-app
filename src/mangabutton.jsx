@@ -52,8 +52,6 @@ export default function MangaButon() {
             const newScrollLeft = scrollLeft - walk;
             const maxScrollLeft = container.scrollWidth - container.clientWidth;
 
-            // ¡Solución definitiva! Math.max(0, ...) frena exactamente en el inicio izquierdo (0)
-            // y Math.min evita que te pases al final derecho.
             container.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScrollLeft));
         };
 
@@ -255,7 +253,6 @@ export default function MangaButon() {
 
         <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "15px", alignItems: "center" }}>
             
-
 {/* 1. TÍTULO SUPERIOR */}
 <div className="mainInfo" style={{ 
     display: "flex", 
@@ -264,9 +261,9 @@ export default function MangaButon() {
     justifyContent: "center",
     gap: "2px", 
     width: "100%", 
-    maxWidth: "400px", /* Ajusta este ancho según lo que mida tu caja */
+    maxWidth: "400px", 
     boxSizing: "border-box",
-    margin: "0 auto" /* Centra la caja principal en la pantalla */
+    margin: "0 auto" 
 }}>
     <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
         Total Series: {mangaList.length}
@@ -278,6 +275,7 @@ export default function MangaButon() {
         Total Gastos: <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
     </h2>
 </div>
+
             {/* CONTENEDOR PRINCIPAL DEL CARRUSEL */}
             <div 
                 ref={carouselRef}
@@ -311,6 +309,7 @@ export default function MangaButon() {
                                     onClick={() => handleCardClick(manga)} 
                                     style={{ cursor: "pointer", flexShrink: 0 }}
                                 >
+                                    {/* Panel superior con conteo y precio */}
                                     <div className="blackPanel" style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", height: "auto", padding: "6px 12px" }}>
                                         <h1 className="seriesName" style={{ fontSize: "15px", textAlign: "left", margin: "0" }}>
                                             {bought}/{total} mangas
@@ -321,12 +320,20 @@ export default function MangaButon() {
                                         </h1>
                                     </div>
 
-                                    <img 
-                                        src={manga.image || "https://via.placeholder.com/300"}            
-                                        style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} 
-                                        alt="Manga"
-                                        draggable="false"
-                                    />
+                                    {/* Imagen de la serie */}
+                   <img 
+    src={manga.image || "https://via.placeholder.com/300"}            
+    style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} 
+    alt="Manga"
+    draggable="false"
+/>
+
+{/* Panel inferior con la clase "gold" flotando sobre la imagen */}
+<div className="gold">
+    <h1 className="seriesName" style={{ textAlign: "center", margin: "0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>
+        {manga.name}
+    </h1>
+</div>
                                 </div> 
                             );
                         })}
@@ -465,29 +472,27 @@ export default function MangaButon() {
                             draggable="false"
                         />
 
-{/* Input para el nombre de la serie */}
-<input 
-    className="inputs" 
-    placeholder="Nombre de la serie..."
-    type="text"    
-    value={currentName}
-    onChange={(e) => setName(e.target.value)} 
-    required
-/>
+                        {/* Input para el nombre de la serie */}
+                        <input 
+                            className="inputs" 
+                            placeholder="Nombre de la serie..."
+                            type="text"    
+                            value={currentName}
+                            onChange={(e) => setName(e.target.value)} 
+                            required
+                        />
 
-{/* AQUÍ ESTÁ EL BOTÓN DE AUTO-FETCH QUE BUSCA AUTOMÁTICAMENTE LA PORTADA DEL TOMO 1 */}
-<MangaAutoFetcher 
-    mangaName={currentName} 
-    onCoverFetched={({ imageUrl, volumes }) => {
-        imgSetURL(imageUrl); // Pone la imagen del tomo 1 automáticamente
-        if (volumes && !currentTomos) {
-            setTomos(volumes); // Rellena los tomos totales si están vacíos
-        }
-    }}
-/>
-
-
-                         
+                        {/* BOTÓN DE AUTO-FETCH */}
+                        <MangaAutoFetcher 
+                            mangaName={currentName} 
+                            onCoverFetched={({ imageUrl, volumes }) => {
+                                imgSetURL(imageUrl); 
+                                if (volumes && !currentTomos) {
+                                    setTomos(volumes); 
+                                }
+                            }}
+                        />
+                       
                         <input 
                             className="inputs" 
                             placeholder="Link de Imagen..." 
@@ -496,7 +501,6 @@ export default function MangaButon() {
                             onChange={(e) => imgSetURL(e.target.value)} 
                         />
                 
-
                         <input 
                             className="inputs" 
                             placeholder="Total Tomos" 
