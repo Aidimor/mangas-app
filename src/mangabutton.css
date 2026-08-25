@@ -1,38 +1,34 @@
 .mainCarrusel { 
   width: 100%;
-  height: 650px;
-  /* CAMBIO CLAVE: Debe ser row para que fluyan de izquierda a derecha */
+  height: 75%;
   display: flex;
   flex-direction: row; 
   align-items: center;    
-  /* Eliminamos el justify-content: center para que no empuje el inicio hacia el centro */
   position: absolute;
-  top: 47%;
+  top: 43%;
   left: 0;
   transform: translateY(-50%);
   box-sizing: border-box;
-  /* Permitir el desplazamiento horizontal y ocultar la barra nativa */
   overflow-x: auto;
   scrollbar-width: none;
   gap: 20px;
-  padding: 0 20px; /* Margen de aire a los lados */
+  padding: 0 20px; 
 }
 
 .mainCarrusel::-webkit-scrollbar {
-  display: none; /* Oculta la barra de scroll en Chrome/Safari */
+  display: none; 
 }
 
 .mainButton {
   position: relative;
   border: 2px solid blue;
   width: 400px;
-  height: 100%; /* Altura fija para la tarjeta */
-  flex-shrink: 0; /* Evita que el navegador la aplaste */
+  height: 100%; 
+  flex-shrink: 0; 
   border-radius: 25px;
   overflow: hidden; 
 }
 
-/* Imagen interior para que cubra toda la tarjeta */
 .mainButton img {
   width: 100%;
   height: 100%;
@@ -45,12 +41,11 @@
   width: 100%;
   height: 35px;
   justify-content: center; 
-  align-items: center;     
+  align-items: center;    
   text-align: center;
   box-sizing: border-box;
 }
 
-/* Modificado para que sea un cuadro/etiqueta flotante sobre el marco */
 .blackPanel {   
   position: absolute;
   top: 5px; 
@@ -78,74 +73,45 @@
 }
 
 .centerCardWrapper {
-  border: 2px solid red;
+  border: 2px solid rgb(140, 178, 196);
+  border-radius: 25px;
   display: flex;
-  flex-direction: column;            /* Para que los elementos fluyan en columna de arriba a abajo */
-  justify-content: space-between;    /* Distribuye el espacio de manera uniforme */
+  flex-direction: column;            
   align-items: center;
   position: absolute;
-  top: 50%;                          /* Igual que el carrusel */
-  left: 50%;                         /* Centrado horizontal */
-  width: 300px;                      /* El ancho de tu panel */
-  height: 500px;                     /* Mide exactamente los 500px del carrusel */
-  transform: translate(-50%, -50%);   /* Centra perfectamente en X y Y */
+  top: 50%;                         
+  left: 50%;                        
+  width: 420px;                     
+  height: 600px !important;           
+  max-height: 600px !important;     
+  min-height: 600px !important;     
+  transform: translate(-50%, -50%);   
   z-index: 10;
   box-sizing: border-box;
-  padding: 10px;                     /* Añadimos padding aquí para que la caja contenga los espacios */
-  background: #222;                  /* Fondo por defecto de la tarjeta */
+  padding: 10px;                     
+  background: #222;                   
+  overflow: hidden;                   
 }
 
 .centerCardWrapper > * {
   pointer-events: auto;
   box-sizing: border-box;
-  /* Quitamos el width: 100% y height: 100% forzados para que cada elemento mantenga su tamaño real */
 }
 
-.addButton {
-  position: absolute;
-  width: 300px;
-  height: 70px;
-  left: 50%;
-  bottom: 7%;
-  transform: translateX(-50%);
-  
-  /* Usamos box-sizing para que el padding no rompa el ancho/alto ni oculte el borde */
-  box-sizing: border-box; 
-  
-  /* Incrementamos a 3px o 4px para que las rayas del dashed se alcancen a notar claramente */
-  border: 3px dashed white; 
-  
-  border-radius: 8px;
-  background-color: #111;
-  color: #fff;
-  
-  /* Flexbox para centrar perfectamente el texto dentro de esos 300x70px */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: bold;
-  z-index: 5;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  transition: background 0.2s;
-}
-
-.addButton:hover {
-  background-color: #222;
-}
-
-.mainInfo{ 
-  height: 100px;  
+.mainInfo {   
+  height: 50px; 
   border-radius: 20px;
-  width: 60%;
+  width: 100%; 
+  font-size: 12px;
+  display: flex;
+  align-items: center;     
+  justify-content: center; 
+  text-align: center;      
 }
 
-/* Panel inferior del nombre de la serie pegado más abajo sobre la imagen */
 .gold {
   position: absolute;
-  bottom: 5px; /* Esto controla a qué distancia del borde inferior se queda flotando */
+  bottom: 5px; 
   left: 50%;
   transform: translateX(-50%);
   background-color: rgba(0, 0, 0, 0.85);
@@ -159,4 +125,37 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(4px);
   font-size: 25px;
+}
+
+.bottomActionContainer {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 100;
+}
+
+.addButton {
+    width: 300px;
+    height: 70px;
+    box-sizing: border-box; 
+    border: 3px dashed white; 
+    border-radius: 8px;
+    background-color: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: background 0.2s;
+}
+
+.addButton:hover {
+    background-color: #222;
 }

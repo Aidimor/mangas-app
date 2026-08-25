@@ -5,23 +5,17 @@ import "./mangabutton.css";
 
 export default function MangaButon() {
     const [mangaList, setMangaList] = useState([]);
-
-    // Modos de vista: null (carrusel), "CREATE" (nuevo), o ID del manga
+    const [displayedMangaList, setDisplayedMangaList] = useState([]);
     const [activeMode, setActiveMode] = useState(null); 
-
-    // Estado que almacena el objeto del manga que se está visualizando en el panel de detalles
     const [viewingManga, setViewingManga] = useState(null);
-
-    // Estado para saber qué tomo se está editando actualmente con un input
     const [selectedTomo, setSelectedTomo] = useState(null);
     const [tempPrice, setTempPrice] = useState("");
-
-    // Estados para los inputs del formulario de creación/edición
     const [imgCurrentURL, imgSetURL] = useState("");
     const [currentName, setName] = useState("");
     const [currentTomos, setTomos] = useState("");
+    const [sortMode, setSortMode] = useState("alpha-asc"); // "alpha-asc" | "alpha-desc" | "tomos-desc" | "dinero-desc"
 
-    // --- ESTADOS Y REFERENCIAS PARA EL DRAG (ARRASTRE) ROBUSTO ---
+    // --- ESTADOS Y REFERENCIAS PARA EL DRAG (ARRASTRE) ---
     const carouselRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);
@@ -35,7 +29,6 @@ export default function MangaButon() {
         setScrollLeft(carouselRef.current.scrollLeft);
     };
 
-    // Efecto para manejar el movimiento y la liberación del mouse de forma global (en toda la ventana)
     useEffect(() => {
         const handleGlobalMouseMove = (e) => {
             if (!isDragging || !carouselRef.current) return;
@@ -71,7 +64,6 @@ export default function MangaButon() {
     }, [isDragging, startX, scrollLeft]);
     // -------------------------------------------------------------
 
-    // Cargar los mangas desde Supabase al iniciar la aplicación
     useEffect(() => {
         fetchMangas();
     }, []);
@@ -81,7 +73,9 @@ export default function MangaButon() {
         if (error) {
             console.error("Error al cargar mangas:", error);
         } else {
-            setMangaList(data || []);
+            const list = data || [];
+            setMangaList(list);
+            setDisplayedMangaList(list);
         }
     };
 
@@ -109,6 +103,50 @@ export default function MangaButon() {
             }
         }
         return sum;
+    };
+
+    // Función cíclica para ordenar por Alfabético, Tomos y Dinero
+    const cycleSortOrder = () => {
+        let nextMode = "alpha-asc";
+        if (sortMode === "alpha-asc") nextMode = "alpha-desc";
+        else if (sortMode === "alpha-desc") nextMode = "tomos-desc";
+        else if (sortMode === "tomos-desc") nextMode = "dinero-desc";
+        else if (sortMode === "dinero-desc") nextMode = "alpha-asc";
+
+        setSortMode(nextMode);
+
+        const sorted = [...displayedMangaList].sort((a, b) => {
+            if (nextMode === "alpha-asc" || nextMode === "alpha-desc") {
+                const nameA = (a.name || "").toLowerCase();
+                const nameB = (b.name || "").toLowerCase();
+                return nextMode === "alpha-asc" 
+                    ? nameA.localeCompare(nameB) 
+                    : nameB.localeCompare(nameA);
+            } 
+            else if (nextMode === "tomos-desc") {
+                const countA = getBoughtCount(a.prices, a.tomos || 0);
+                const countB = getBoughtCount(b.prices, b.tomos || 0);
+                return countB - countA; // Mayor a menor
+            } 
+            else if (nextMode === "dinero-desc") {
+                const spentA = getTotalSpent(a.prices, a.tomos || 0);
+                const spentB = getTotalSpent(b.prices, b.tomos || 0);
+                return spentB - spentA; // Mayor a menor
+            }
+            return 0;
+        });
+
+        setDisplayedMangaList(sorted);
+    };
+
+    const getSortButtonLabel = () => {
+        switch (sortMode) {
+            case "alpha-asc": return "Ordenar: A-Z";
+            case "alpha-desc": return "Ordenar: Z-A";
+            case "tomos-desc": return "Ordenar: Más Tomos";
+            case "dinero-desc": return "Ordenar: Más Gastos";
+            default: return "Ordenar";
+        }
     };
 
     const openCreateMode = () => {
@@ -166,7 +204,9 @@ export default function MangaButon() {
         }
 
         setViewingManga(updatedManga);
-        setMangaList(mangaList.map(m => m.id === updatedManga.id ? updatedManga : m));
+        const newList = mangaList.map(m => m.id === updatedManga.id ? updatedManga : m);
+        setMangaList(newList);
+        setDisplayedMangaList(newList);
         
         setSelectedTomo(null);
         setTempPrice("");
@@ -196,7 +236,9 @@ export default function MangaButon() {
                 alert("Error de Supabase al crear: " + error.message);
                 return; 
             } else if (data) {
-                setMangaList([...mangaList, data[0]]);
+                const newList = [...mangaList, data[0]];
+                setMangaList(newList);
+                setDisplayedMangaList(newList);
             }
         } else {
             const { error } = await supabase
@@ -214,11 +256,13 @@ export default function MangaButon() {
                 return; 
             }
 
-            setMangaList(mangaList.map(manga => 
+            const newList = mangaList.map(manga => 
                 manga.id === activeMode 
                     ? { ...manga, name: currentName, image: imgCurrentURL, tomos: parsedTomos }
                     : manga
-            ));
+            );
+            setMangaList(newList);
+            setDisplayedMangaList(newList);
         }
 
         CleanPanelFunction();
@@ -236,7 +280,9 @@ export default function MangaButon() {
             return;
         }
 
-        setMangaList(mangaList.filter((manga) => manga.id !== activeMode));
+        const newList = mangaList.filter((manga) => manga.id !== activeMode);
+        setMangaList(newList);
+        setDisplayedMangaList(newList);
         CleanPanelFunction();
     };
 
@@ -250,31 +296,24 @@ export default function MangaButon() {
     };
 
     return (
-
         <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "15px", alignItems: "center" }}>
             
-{/* 1. TÍTULO SUPERIOR */}
-<div className="mainInfo" style={{ 
-    display: "flex", 
-    flexDirection: "column", 
-    alignItems: "center", 
-    justifyContent: "center",
-    gap: "2px", 
-    width: "100%", 
-    maxWidth: "400px", 
-    boxSizing: "border-box",
-    margin: "0 auto" 
-}}>
-    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-        Total Series: {mangaList.length}
-    </h2>
-    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-        Total Mangas: {mangaList.reduce((acc, manga) => acc + (getBoughtCount(manga.prices, manga.tomos || 0)), 0)}
-    </h2>
-    <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-        Total Gastos: <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
-    </h2>
-</div>
+            {/* 1. TÍTULO SUPERIOR */}
+            <div className="mainInfo" style={{ 
+                display: "flex",    
+                width: "100%",    
+                boxSizing: "border-box"    
+            }}>
+                <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+                    Total Series: {mangaList.length}
+                </h2>
+                <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+                    Total Mangas: {mangaList.reduce((acc, manga) => acc + (getBoughtCount(manga.prices, manga.tomos || 0)), 0)}
+                </h2>
+                <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
+                    Total Gastos: <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
+                </h2>
+            </div>
 
             {/* CONTENEDOR PRINCIPAL DEL CARRUSEL */}
             <div 
@@ -297,7 +336,7 @@ export default function MangaButon() {
                 {/* CONDICIONAL 1: Vista Principal del Carrusel */}
                 {activeMode === null && viewingManga === null && (
                     <>
-                        {mangaList.map((manga) => {
+                        {displayedMangaList.map((manga) => {
                             const total = manga.tomos || 0;
                             const bought = getBoughtCount(manga.prices, total);
                             const totalSpent = getTotalSpent(manga.prices, total);
@@ -309,31 +348,27 @@ export default function MangaButon() {
                                     onClick={() => handleCardClick(manga)} 
                                     style={{ cursor: "pointer", flexShrink: 0 }}
                                 >
-                                    {/* Panel superior con conteo y precio */}
                                     <div className="blackPanel" style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", height: "auto", padding: "6px 12px" }}>
                                         <h1 className="seriesName" style={{ fontSize: "15px", textAlign: "left", margin: "0" }}>
                                             {bought}/{total} mangas
                                         </h1>
-
                                         <h1 className="seriesName" style={{ fontSize: "15px", textAlign: "right", margin: "0", color:"gold"}}>
                                             ${totalSpent}
                                         </h1>
                                     </div>
 
-                                    {/* Imagen de la serie */}
-                   <img 
-    src={manga.image || "https://via.placeholder.com/300"}            
-    style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} 
-    alt="Manga"
-    draggable="false"
-/>
+                                    <img 
+                                        src={manga.image || "https://via.placeholder.com/300"}            
+                                        style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} 
+                                        alt="Manga"
+                                        draggable="false"
+                                    />
 
-{/* Panel inferior con la clase "gold" flotando sobre la imagen */}
-<div className="gold">
-    <h1 className="seriesName" style={{ textAlign: "center", margin: "0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>
-        {manga.name}
-    </h1>
-</div>
+                                    <div className="gold">
+                                        <h1 className="seriesName" style={{ textAlign: "center", margin: "0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>
+                                            {manga.name}
+                                        </h1>
+                                    </div>
                                 </div> 
                             );
                         })}
@@ -349,12 +384,11 @@ export default function MangaButon() {
                             
                             <img 
                                 src={viewingManga.image || "https://via.placeholder.com/300"}            
-                                style={{ width: "100%", height: "200px", objectFit: "cover", flexShrink: 0, borderRadius: "4px" }} 
+                                style={{ width: "100%", height: "300px", objectFit: "cover", flexShrink: 0, borderRadius: "4px" }} 
                                 alt="Manga"
                                 draggable="false"
                             />
 
-                            {/* TÍTULO DE LA SERIE EN EL PANEL DE DETALLES */}
                             <div style={{ textAlign: "center", width: "100%" }}>
                                 <h2 style={{ fontSize: "14px", margin: "0 0 6px 0", color: "#ffeb3b", wordBreak: "break-word" }}>
                                     {viewingManga.name}
@@ -472,7 +506,6 @@ export default function MangaButon() {
                             draggable="false"
                         />
 
-                        {/* Input para el nombre de la serie */}
                         <input 
                             className="inputs" 
                             placeholder="Nombre de la serie..."
@@ -482,7 +515,7 @@ export default function MangaButon() {
                             required
                         />
 
-                        {/* BOTÓN DE AUTO-FETCH */}
+                        {/* Buscador automático de portadas */}
                         <MangaAutoFetcher 
                             mangaName={currentName} 
                             onCoverFetched={({ imageUrl, volumes }) => {
@@ -521,26 +554,17 @@ export default function MangaButon() {
 
             </div>
 
-            {/* BOTÓN DE AGREGAR SERIE FUERA DEL CARRUSEL (DEBAJO) */}
+            {/* BOTONES DE ACCIÓN INFERIORES */}
             {activeMode === null && viewingManga === null && (
-                <button className="addButton"
-                    onClick={openCreateMode}
-                    style={{
-                        padding: "10px 20px",
-                        backgroundColor: "#111",
-                        color: "#fff",
-                        border: "1px solid #333",
-                        borderRadius: "8px",
-                        cursor: "pointer",
-                        fontSize: "14px",
-                        fontWeight: "bold",
-                        transition: "background 0.2s"
-                    }}
-                >
-                    + Agregar Serie
-                </button>
+                <div className="bottomActionContainer" style={{ display: "flex", flexDirection: "column", gap: "10px", width: "100%", alignItems: "center" }}>
+                    <button className="inputs" onClick={cycleSortOrder} style={{ cursor: "pointer", width: "220px" }}>
+                        {getSortButtonLabel()}
+                    </button>
+                    <button className="addButton" onClick={openCreateMode}>
+                        + Agregar Serie
+                    </button>
+                </div>
             )}
-
         </div>
     );
 }
