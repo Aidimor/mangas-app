@@ -305,13 +305,13 @@ export default function MangaButon() {
                 boxSizing: "border-box"    
             }}>
                 <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-                    Total Series: {mangaList.length}
+                    Series: {mangaList.length}
                 </h2>
                 <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-                    Total Mangas: {mangaList.reduce((acc, manga) => acc + (getBoughtCount(manga.prices, manga.tomos || 0)), 0)}
+                    Mangas: {mangaList.reduce((acc, manga) => acc + (getBoughtCount(manga.prices, manga.tomos || 0)), 0)}
                 </h2>
                 <h2 className="inputs" style={{ margin: -2, width: "100%" }}>
-                    Total Gastos: <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
+                     <span style={{ color: "gold" }}>${mangaList.reduce((acc, manga) => acc + (getTotalSpent(manga.prices, manga.tomos || 0)), 0)}</span>
                 </h2>
             </div>
 
